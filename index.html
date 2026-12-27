@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flyview</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#eef3f7;--ink:#12283f;--card:#fff;--line:#12283f18;--acc:#c2410c}
+[data-theme=dark]{--bg:#0d2b4a;--ink:#e8f1fa;--card:#123659;--line:#ffffff17;--acc:#ffb020}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px 5vw 70px;font:17px/1.5 Barlow,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+h1{font:700 clamp(3rem,11vw,6rem)/1 'Barlow Condensed',sans-serif;margin:24px 0 0}
+h1 a{color:inherit;text-decoration:none}h2{margin:8px 0}
+nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+button,select,input,textarea,.btn{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:6px 12px;text-decoration:none}
+button,.btn{cursor:pointer;display:inline-block}
+#grid{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;align-items:flex-start}
+.card{position:relative;display:flex;flex-direction:column;max-width:100%;background:var(--card);border:1.5px solid var(--ink);overflow:hidden}
+.card a{flex:1;min-height:0;display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.pic{flex:1;min-height:0;background:center/cover}
+.card b{font:700 1.6rem 'Barlow Condensed';padding:8px 12px}
+.card span{padding:0 12px 8px;color:var(--acc);font-weight:600}
+.tools{display:flex;gap:4px;padding:4px}
+.grip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%)}
+.big{max-width:720px}.big img,#view{width:100%;display:block}#view{height:380px;background:var(--card);margin:12px 0}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--ink);width:min(520px,94vw)}
+dialog label{display:block;margin:8px 0}dialog input,dialog textarea{width:100%;background:var(--bg)}
+#adm{position:fixed;right:10px;bottom:10px;font-size:12px;padding:2px 8px;opacity:.7}
+</style>
+</head>
+<body>
+<nav><select id="lang"><option value="cs">Čeština</option><option value="en">English</option></select>
+<select id="cur"><option>CZK</option><option>EUR</option><option>USD</option></select><button id="theme">◐</button></nav>
+<h1><a href="#">Flyview</a></h1>
+<p id="tag"></p>
+<main id="page"></main>
+<div id="grid"></div>
+<button id="adm"></button>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+let lang=store('lang')||'cs',cur=store('cur')||'CZK',token='',D,drag;
+const T={cs:{adm:'administrativa',back:'Zpět',free:'Zdarma',buy:'Koupit',dl:'Stáhnout',soon:'Brzy v prodeji',empty:'Zatím tu nic není.'},en:{adm:'admin',back:'Back',free:'Free',buy:'Buy',dl:'Download',soon:'On sale soon',empty:'Nothing here yet.'}};
+const t=k=>T[lang][k];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const L=(o,k)=>(lang=='en'?o[k+'en']:'')||o[k+'cs']||'';
+const url=id=>'/api/file/'+id;
+const price=i=>!+i.czk?t('free'):new Intl.NumberFormat(lang,{style:'currency',currency:cur,maximumFractionDigits:cur=='CZK'?0:2}).format(i.czk/(cur=='EUR'?D.eur:cur=='USD'?D.usd:1));
+const api=(path,opt={})=>fetch('/api/'+path,{...opt,headers:{Authorization:token}}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json()});
+const save=()=>api('data',{method:'PUT',body:JSON.stringify(D)}).catch(e=>alert('Neuloženo: '+e.message));
+
+function render(){
+  const [type,id]=location.hash.slice(1).split('/');
+  document.documentElement.lang=lang;
+  $('#tag').textContent=L(D,'tag');
+  $('#adm').textContent=t('adm');
+  const page=$('#page'),grid=$('#grid');grid.innerHTML='';
+  const item=type=='i'&&D.items.find(i=>i.id==id);
+  const cat=D.cats.find(c=>c.id==(item?item.cat:id));
+  page.innerHTML=cat?`<p><a class="btn" href="${item?'#c/'+cat.id:'#'}">${t('back')}</a></p><h2>${esc(L(item||cat,''))}</h2>`:'';
+  if(item){
+    page.innerHTML+=`<div class="big">${item.img?`<img src="${url(item.img)}" alt="">`:''}${item.stl?'<div id="view"></div>':''}
+    <p style="white-space:pre-wrap">${esc(L(item,'d'))}</p><h2>${price(item)}</h2>
+    ${!+item.czk&&item.file?`<a class="btn" href="${url(item.file)}">${t('dl')}</a>`:+item.czk&&/^https:/.test(item.buy)?`<a class="btn" href="${esc(item.buy)}" target="_blank" rel="noopener">${t('buy')}</a>`:+item.czk?t('soon'):''}</div>`;
+    if(item.stl)view(url(item.stl));
+  }else{
+    const list=cat?D.items.filter(i=>i.cat==cat.id):D.cats;
+    list.forEach(o=>grid.append(card(o,cat?D.items:D.cats,cat?'i':'c')));
+    if(cat&&!list.length&&!token)grid.textContent=t('empty');
+    if(token)grid.append(btn(cat?'+ Přidat letadlo':'+ Přidat kategorii',()=>edit(null,cat)));
+  }
+  if(token){
+    page.append(btn('Nastavení (popis, kurzy)',settings));
+    if(item)page.append(btn('Upravit letadlo',()=>edit(item,cat)));
+  }
+}
+function btn(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
+function card(o,arr,type){
+  const el=document.createElement('div');el.className='card';
+  el.style.width=(o.w||280)+'px';el.style.height=(o.h||240)+'px';
+  el.innerHTML=`<a href="#${type}/${o.id}" draggable="false"><div class="pic" ${o.img?`style="background-image:url(${url(o.img)})"`:''}></div><b>${esc(L(o,''))}</b>${type=='i'?`<span>${price(o)}</span>`:''}</a>`;
+  if(!token)return el;
+  const move=to=>{const a=arr.indexOf(o);if(!to||to==o)return;const b=arr.indexOf(to);arr.splice(a,1);arr.splice(b,0,o);render();save()};
+  const near=d=>{const s=arr.filter(x=>type=='c'||x.cat==o.cat);return s[s.indexOf(o)+d]};
+  const tools=document.createElement('div');tools.className='tools';
+  tools.append(btn('◀',()=>move(near(-1))),btn('▶',()=>move(near(1))),btn('Upravit',()=>edit(o,type=='i'?D.cats.find(c=>c.id==o.cat):null)));
+  el.append(tools);
+  el.draggable=true;
+  el.ondragstart=e=>{drag={o,move};e.dataTransfer.setData('text','')};
+  el.ondragover=e=>e.preventDefault();
+  el.ondrop=e=>{e.preventDefault();drag?.move(o)};
+  const grip=document.createElement('i');grip.className='grip';
+  grip.onpointerdown=e=>{
+    e.preventDefault();grip.setPointerCapture(e.pointerId);
+    const x=e.clientX,y=e.clientY,w=el.offsetWidth,h=el.offsetHeight;
+    grip.onpointermove=m=>{o.w=Math.max(180,w+m.clientX-x);o.h=Math.max(160,h+m.clientY-y);el.style.width=o.w+'px';el.style.height=o.h+'px'};
+    grip.onpointerup=()=>{grip.onpointermove=null;save()};
+  };
+  el.append(grip);return el;
+}
+function form(title,fields,obj,done,del){
+  const d=$('#dlg');
+  d.innerHTML=`<h2>${title}</h2>`+fields.map(([k,label,type])=>`<label>${label}${type=='area'?`<textarea data-k="${k}">${esc(obj[k])}</textarea>`:type?`<input type="file" data-k="${k}" accept="${type}">${obj[k]?'<small>✔ nahráno</small>':''}`:`<input data-k="${k}" value="${esc(obj[k])}">`}</label>`).join('');
+  const ok=btn('Uložit',async()=>{
+    ok.disabled=true;
+    try{
+      for(const el of d.querySelectorAll('[data-k]')){
+        const k=el.dataset.k;
+        if(el.type!='file')obj[k]=el.value.trim();
+        else if(el.files[0]){const f=el.files[0];obj[k]=(await api(`file?private=${k=='file'?1:0}&name=${encodeURIComponent(f.name)}`,{method:'PUT',body:f})).id}
+      }
+      done();await save();d.close();render();
+    }catch(e){alert(e.message);ok.disabled=false}
+  });
+  d.append(ok,btn('Zrušit',()=>d.close()));
+  if(del)d.append(btn('Smazat',()=>{if(confirm('Opravdu smazat?')){del();save();d.close();location.hash='';render()}}));
+  d.showModal();
+}
+function edit(o,cat){
+  const isItem=!!cat,arr=isItem?D.items:D.cats,obj=o||{id:'x'+Date.now(),cat:cat?.id,czk:0};
+  const f=[['cs','Název česky'],['en','Název anglicky'],['img','Obrázek','image/*']];
+  if(isItem)f.push(['dcs','Popis česky','area'],['den','Popis anglicky','area'],['czk','Cena v Kč (0 = zdarma)'],['buy','Odkaz na platbu (https://…)'],['file','Soubor s plánkem (ZIP, PDF, STL)','.zip,.pdf,.stl'],['stl','3D náhled (STL, veřejný)','.stl']);
+  form(o?'Upravit':'Přidat',f,obj,()=>{if(!o)arr.push(obj)},o&&(()=>{arr.splice(arr.indexOf(o),1);if(!isItem)D.items=D.items.filter(i=>i.cat!=o.id)}));
+}
+const settings=()=>form('Nastavení',[['tagcs','Popis česky'],['tagen','Popis anglicky'],['eur','Kolik Kč je 1 euro'],['usd','Kolik Kč je 1 dolar']],D,()=>{});
+
+async function view(src){
+  const box=$('#view');
+  try{
+    const THREE=await import('three');
+    const {STLLoader}=await import('three/addons/loaders/STLLoader.js');
+    const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+    const geo=await new STLLoader().loadAsync(src);geo.center();geo.computeBoundingSphere();
+    const r=geo.boundingSphere.radius,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,box.clientWidth/380,r/100,r*20),gl=new THREE.WebGLRenderer({alpha:true,antialias:true});
+    gl.setSize(box.clientWidth,380);box.append(gl.domElement);cam.position.set(r*1.8,r*1.2,r*1.8);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xe0782f}));mesh.rotation.x=-Math.PI/2;
+    scene.add(mesh,new THREE.HemisphereLight(0xffffff,0x334455,3));
+    const c=new OrbitControls(cam,gl.domElement);
+    gl.setAnimationLoop(()=>{if(!box.isConnected){gl.setAnimationLoop(null);gl.dispose();return}c.update();gl.render(scene,cam)});
+  }catch{box.textContent='3D náhled se nepodařilo načíst.'}
+}
+$('#adm').onclick=async()=>{
+  if(token){token='';return render()}
+  const p=prompt('Heslo');if(!p)return;
+  try{token=(await api('login',{method:'POST',body:p})).token;render()}catch(e){alert(e.message)}
+};
+$('#lang').value=lang;$('#cur').value=cur;
+$('#lang').onchange=e=>{store('lang',lang=e.target.value);render()};
+$('#cur').onchange=e=>{store('cur',cur=e.target.value);render()};
+document.documentElement.dataset.theme=store('theme')||'light';
+$('#theme').onclick=()=>{const d=document.documentElement.dataset;store('theme',d.theme=d.theme=='dark'?'light':'dark')};
+onhashchange=render;
+api('data').then(d=>{D=d;render()}).catch(()=>$('#page').textContent='Web se nepodařilo načíst. Zkontroluj propojení KV s názvem DB.');
+</script>
+</body>
+</html>
