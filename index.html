@@ -1,35 +1,185 @@
+
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Můj první web</title>
-    <style>
-        body {
-            background: #111827;
-            color: white;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            text-align: center;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYVIEW – RC Aircraft Files</title>
 
-        h1 {
-            font-size: 48px;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        p {
-            color: #9ca3af;
-        }
-    </style>
+body {
+    margin: 0;
+    background: #101827;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 65px 20px 45px;
+}
+
+header h1 {
+    font-size: 55px;
+    letter-spacing: 7px;
+    margin: 0 0 12px;
+}
+
+header p {
+    color: #aab8ca;
+    font-size: 18px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.card {
+    background: #1d2b40;
+    border: 1px solid #30425a;
+    border-radius: 20px;
+    padding: 25px;
+    min-height: 270px;
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #668bb9;
+}
+
+.card h2 {
+    margin: 0 0 20px;
+    font-size: 23px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.gallery img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #293d56;
+}
+
+.upload {
+    display: block;
+    margin-top: 18px;
+    padding: 12px;
+    text-align: center;
+    border: 1px dashed #668bb9;
+    border-radius: 12px;
+    color: #b7cce5;
+    cursor: pointer;
+}
+
+.upload:hover {
+    background: #293d56;
+}
+
+.upload input {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    padding: 50px 20px;
+    color: #71839b;
+}
+
+@media (max-width: 650px) {
+    header h1 {
+        font-size: 38px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 </head>
+
 <body>
-    <div>
-        <h1>Ahoj světe!</h1>
-        <p>Můj první web běží na Cloudflare Pages!</p>
+
+<header>
+    <h1>FLYVIEW</h1>
+    <p>Plánky a soubory pro RC letadla</p>
+</header>
+
+<main class="container">
+    <div class="grid">
+
+        <section class="card">
+            <h2>AI plánky</h2>
+            <div class="gallery" id="gallery-ai"></div>
+            <label class="upload">
+                + Přidat obrázky
+                <input type="file" accept="image/*"
+                    multiple onchange="addImages(event, 'gallery-ai')">
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Ručně kreslené plánky</h2>
+            <div class="gallery" id="gallery-draw"></div>
+            <label class="upload">
+                + Přidat obrázky
+                <input type="file" accept="image/*"
+                    multiple onchange="addImages(event, 'gallery-draw')">
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>STL soubory</h2>
+            <div class="gallery" id="gallery-stl"></div>
+            <label class="upload">
+                + Přidat obrázky
+                <input type="file" accept="image/*"
+                    multiple onchange="addImages(event, 'gallery-stl')">
+            </label>
+        </section>
+
     </div>
+</main>
+
+<footer>
+    FLYVIEW · RC AIRCRAFT FILES
+</footer>
+
+<script>
+function addImages(event, galleryId) {
+    const gallery = document.getElementById(galleryId);
+
+    Array.from(event.target.files).forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name;
+
+        gallery.appendChild(img);
+    });
+
+    event.target.value = "";
+}
+</script>
+
 </body>
 </html>
