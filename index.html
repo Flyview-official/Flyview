@@ -11,45 +11,72 @@
 :root{--bg:#eef3f7;--ink:#12283f;--card:#fff;--line:#12283f18;--acc:#c2410c}
 [data-theme=dark]{--bg:#0d2b4a;--ink:#e8f1fa;--card:#123659;--line:#ffffff17;--acc:#ffb020}
 *{box-sizing:border-box}
-body{position:relative;margin:0;min-height:100vh;padding:16px 5vw 70px;font:17px/1.5 Barlow,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+body{position:relative;margin:0;min-height:100vh;padding:0;display:flex;flex-direction:column;font:17px/1.5 Barlow,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
 h1{font:700 clamp(3rem,11vw,6rem)/1 'Barlow Condensed',sans-serif;margin:24px 0 0}
 h1 a{color:inherit;text-decoration:none}h2{margin:8px 0}
 nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 button,select,input,textarea,.btn{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:6px 12px;text-decoration:none}
 button,.btn{cursor:pointer;display:inline-block}
-#grid{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;align-items:flex-start}
+#grid{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px;align-items:flex-start}
 .card{position:relative;display:flex;flex-direction:column;max-width:100%;background:var(--card);border:1.5px solid var(--ink);overflow:hidden}
 .card a{flex:1;min-height:0;display:flex;flex-direction:column;color:inherit;text-decoration:none}
-.pic{flex:1;min-height:0;background:center/cover}
+.pic{flex:1;min-height:0;background:#8fb4d433 url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20200%20184%27%20fill=%27none%27%20stroke=%27%234a7ca8%27%20stroke-width=%272%27%20%3E%3Cpath%20d=%27M100%208c7%200%2011%2012%2011%2028v30l82%2030v16l-82-14v42l26%2020v12l-37-9-37%209v-12l26-20V98L7%20112V96l82-30V36C89%2020%2093%208%20100%208z%27/%3E%3C/svg%3E") center/contain no-repeat}.pic[style]{background-size:cover}
 .card b{font:700 1.6rem 'Barlow Condensed';padding:8px 12px}
 .card span{padding:0 12px 8px;color:var(--acc);font-weight:600}
 .tools{display:flex;gap:4px;padding:4px}
 .grip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%)}
 .big{max-width:720px}.big img,#view{width:100%;display:block}#view{height:380px;background:var(--card);margin:12px 0}
-dialog{background:var(--card);color:var(--ink);border:2px solid var(--ink);width:min(520px,94vw)}
+dialog{max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:2px solid var(--ink);width:min(520px,94vw)}
 dialog label{display:block;margin:8px 0}dialog input,dialog textarea{width:100%;background:var(--bg)}
 .block{position:absolute;white-space:pre-wrap;line-height:1.2;pointer-events:none;z-index:2}.block img{width:100%;display:block;pointer-events:none}
 .block.on{pointer-events:auto;cursor:move;outline:2px dashed var(--acc);touch-action:none;min-height:28px}
 h1,#tag{text-align:var(--align,left)}
-#adm{position:fixed;right:10px;bottom:10px;font-size:12px;padding:2px 8px;opacity:.7}
+header,footer{background:#0d2b4a;color:#e8f1fa;padding:20px 6%}header button,header select,footer button{background:#0d2b4a;color:#e8f1fa;border-color:#e8f1fa}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}#brand{font:700 2rem 'Barlow Condensed';color:inherit;text-decoration:none;text-transform:uppercase}
+.links button{border:0;font-weight:600}#hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}#hero>div{flex:1 1 380px}#hero svg{width:340px;max-width:100%}
+.sec{padding:40px 6%}.sec h2{font:700 2.6rem 'Barlow Condensed';margin:0 0 12px}.cols{display:flex;flex-wrap:wrap;gap:40px}.cols>div{flex:1 1 280px}.cols p,#mail{white-space:pre-wrap;overflow-wrap:anywhere}#mail a{color:inherit;font-weight:600}
+#about{background:var(--card)}footer{margin-top:auto}#adm{font-size:12px;padding:4px 8px;border:0;opacity:.8}[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<nav><select id="lang"><option value="cs">Čeština</option><option value="en">English</option></select>
-<select id="cur"><option>CZK</option><option>EUR</option><option>USD</option></select><button id="theme">◐</button></nav>
-<h1><a href="#">Flyview</a></h1>
-<p id="tag">Obchod s plánky a soubory k RC letadlům</p>
-<main id="page"></main>
-<div id="grid"></div>
+<header>
+<div class="bar"><a id="brand" href="#">Flyview</a>
+<nav class="bar links"><button data-go="products"></button><button data-go="about"></button><button data-go="contact"></button></nav>
+<div class="bar"><select id="lang"><option value="cs">Čeština</option><option value="en">English</option></select>
+<select id="cur"><option>CZK</option><option>EUR</option><option>USD</option></select><button id="theme">◐</button></div></div>
+<div id="hero"><div><h1></h1><p id="tag">Obchod s plánky a soubory k RC letadlům</p></div><svg aria-hidden='true' viewBox='0 0 200 184' fill='none' stroke='#ffb020' stroke-width='2' ><path d='M100 8c7 0 11 12 11 28v30l82 30v16l-82-14v42l26 20v12l-37-9-37 9v-12l26-20V98L7 112V96l82-30V36C89 20 93 8 100 8z'/></svg></div>
+</header>
+<section class="sec" id="products"><h2 id="ptitle"></h2><main id="page"></main><div id="grid"></div></section>
+<section class="sec" id="about"><h2></h2><div class="cols"><div><h3></h3><p></p></div><div><h3></h3><p></p></div><div><h3></h3><p></p></div></div></section>
+<section class="sec" id="contact"><h2></h2><p></p><p id="mail"></p></section>
+<footer class="bar"><span>© 2026 Flyview</span><button id="adm"></button></footer>
 <div id="blocks"></div>
-<button id="adm"></button>
 <dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s);
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
 let lang=store('lang')||'cs',cur=store('cur')||'CZK',token='',D,drag;
-const T={cs:{adm:'administrativa',back:'Zpět',free:'Zdarma',buy:'Koupit',dl:'Stáhnout',soon:'Brzy v prodeji',empty:'Zatím tu nic není.'},en:{adm:'admin',back:'Back',free:'Free',buy:'Buy',dl:'Download',soon:'On sale soon',empty:'Nothing here yet.'}};
+const T={cs:{adm:'administrativa',products:'Produkty',about:'O nás',contact:'Kontakt',who:'Kdo jsme',what:'Co děláme',how:'Jak nakoupit',back:'Zpět',free:'Zdarma',buy:'Koupit',dl:'Stáhnout',soon:'Brzy v prodeji',empty:'Zatím tu nic není.'},en:{adm:'admin',products:'Products',about:'About us',contact:'Contact',who:'Who we are',what:'What we do',how:'How to buy',back:'Back',free:'Free',buy:'Buy',dl:'Download',soon:'On sale soon',empty:'Nothing here yet.'}};
 const t=k=>T[lang][k];
+const DEF={headcs:'Postav si vlastní letadlo',headen:'Build your own aircraft',
+whocs:'Flyview je místo pro modeláře, kteří si rádi staví vlastní letadla.',whoen:'Flyview is a place for modellers who love building their own aircraft.',
+whatcs:'Plánky a soubory k RC letadlům na jednom místě.',whaten:'Plans and files for RC aircraft in one place.',
+howcs:'Vyber si letadlo a otevři jeho detail. Soubory zdarma stáhneš hned, u placených najdeš odkaz na platbu.',howen:'Pick an aircraft and open its page. Free files download right away, paid ones have a payment link.',
+askcs:'Máte dotaz k některému plánku? Napište nám.',asken:'Have a question about a plan? Write to us.',email:''};
+function texts(){
+  document.querySelectorAll('[data-go]').forEach(b=>b.textContent=t(b.dataset.go));
+  $('h1').textContent=L(D,'head');$('#ptitle').textContent=t('products');
+  $('#about h2').textContent=t('about');
+  ['who','what','how'].forEach((k,n)=>{const d=$('#about .cols').children[n];d.children[0].textContent=t(k);d.children[1].textContent=L(D,k)});
+  $('#contact h2').textContent=t('contact');$('#contact p').textContent=L(D,'ask');
+  $('#mail').innerHTML=D.email?`E-mail: <a href="mailto:${esc(D.email)}">${esc(D.email)}</a>`:'';
+  const home=!location.hash.slice(1);
+  $('#hero').hidden=$('#about').hidden=!home;$('#ptitle').hidden=!home;
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.go!='contact'&&location.hash.slice(1)){history.pushState('',document.title,location.pathname);if(D)render()}
+  $('#'+b.dataset.go).scrollIntoView({behavior:'smooth'});
+});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const L=(o,k)=>(lang=='en'?o[k+'en']:'')||o[k+'cs']||'';
 const url=id=>'/api/file/'+id;
@@ -62,7 +89,7 @@ function render(){
   document.documentElement.lang=lang;
   $('#tag').textContent=L(D,'tag');
   $('#adm').textContent=t('adm');
-  look();blocks();
+  texts();look();blocks();
   const page=$('#page'),grid=$('#grid');grid.innerHTML='';
   const item=type=='i'&&D.items.find(i=>i.id==id);
   const cat=D.cats.find(c=>c.id==(item?item.cat:id));
@@ -84,7 +111,7 @@ function render(){
     }
   }
   if(token){
-    page.append(btn('Nastavení (popis, kurzy)',settings),btn('Vzhled webu',design),
+    page.append(btn('Nastavení (texty, e-mail, kurzy)',settings),btn('Vzhled webu',design),
       btn('+ Text',()=>editBlock(null,'text')),btn('+ Obrázek',()=>editBlock(null,'img')),
       btn('Výchozí vzhled',()=>{if(confirm('Vrátit původní vzhled?')){D.look={};save();render()}}));
     if(item)page.append(btn('Upravit letadlo',()=>edit(item,cat)));
@@ -93,7 +120,7 @@ function render(){
 function btn(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
 function card(o,arr,type){
   const el=document.createElement('div');el.className='card';
-  el.style.width=(o.w||280)+'px';el.style.height=(o.h||240)+'px';
+  el.style.width=(o.w||340)+'px';el.style.height=(o.h||280)+'px';
   el.innerHTML=`<a href="#${type}/${o.id}" draggable="false"><div class="pic" ${o.img?`style="background-image:url(${url(o.img)})"`:''}></div><b>${esc(L(o,''))}</b>${type=='i'?`<span>${price(o)}</span>`:''}</a>`;
   if(!token)return el;
   const move=to=>{const a=arr.indexOf(o);if(!to||to==o)return;const b=arr.indexOf(to);arr.splice(a,1);arr.splice(b,0,o);render();save()};
@@ -154,7 +181,7 @@ function look(){
   b.style.backgroundSize=k.bg?'cover':'';b.style.backgroundAttachment=k.bg?'fixed':'';
   b.style.fontFamily=k.font||'';
   $('h1').style.fontFamily=k.font||'';
-  $('h1 a').textContent=k.title||'Flyview';
+  $('#brand').textContent=k.title||'Flyview';
 }
 const design=()=>{D.look=D.look||{};form('Vzhled webu',[['title','Nadpis webu'],['align','Zarovnání nadpisu',[['left','Vlevo'],['center','Na střed'],['right','Vpravo']]],['font','Písmo',[['','Výchozí'],['Georgia','Georgia'],['Arial','Arial'],['Courier New','Courier'],['Impact','Impact']]],['bg','Obrázek na pozadí','image/*'],['bgcolor','Barva pozadí','color'],['card','Barva karet','color'],['ink','Barva písma','color'],['acc','Barva zvýraznění','color']],D.look,()=>{})};
 function blocks(){
@@ -190,7 +217,7 @@ function editBlock(o,kind){
   form(isImg?'Obrázek':'Text',isImg?[['img','Obrázek','image/*']]:[['textcs','Text česky','area'],['texten','Text anglicky','area'],['size','Velikost písma'],['color','Barva','color']],obj,
     ()=>{if(!o&&(!isImg||obj.img))D.blocks.push(obj)},o&&(()=>D.blocks.splice(D.blocks.indexOf(o),1)));
 }
-const settings=()=>form('Nastavení',[['tagcs','Popis česky'],['tagen','Popis anglicky'],['eur','Kolik Kč je 1 euro'],['usd','Kolik Kč je 1 dolar']],D,()=>{});
+const settings=()=>form('Nastavení',[['tagcs','Popis česky'],['tagen','Popis anglicky'],['headcs','Velký nadpis česky'],['headen','Velký nadpis anglicky'],['whocs','Kdo jsme česky','area'],['whoen','Kdo jsme anglicky','area'],['whatcs','Co děláme česky','area'],['whaten','Co děláme anglicky','area'],['howcs','Jak nakoupit česky','area'],['howen','Jak nakoupit anglicky','area'],['askcs','Text u kontaktu česky','area'],['asken','Text u kontaktu anglicky','area'],['email','Kontaktní e-mail'],['eur','Kolik Kč je 1 euro'],['usd','Kolik Kč je 1 dolar']],D,()=>{});
 
 async function view(src){
   const box=$('#view');
@@ -218,7 +245,7 @@ $('#cur').onchange=e=>{store('cur',cur=e.target.value);render()};
 document.documentElement.dataset.theme=store('theme')||'light';
 $('#theme').onclick=()=>{const d=document.documentElement.dataset;store('theme',d.theme=d.theme=='dark'?'light':'dark');if(D)look()};
 onhashchange=render;
-api('data').then(d=>{D=d;render()}).catch(()=>$('#page').textContent='Web se nepodařilo načíst. Zkontroluj propojení KV s názvem DB.');
+api('data').then(d=>{D={...DEF,...d};render()}).catch(()=>$('#page').textContent='Web se nepodařilo načíst. Zkontroluj propojení KV s názvem DB.');
 </script>
 </body>
 </html>
